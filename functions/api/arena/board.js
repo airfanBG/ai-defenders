@@ -9,7 +9,7 @@ export async function onRequestGet({ env }) {
     `SELECT t.id, t.name FROM teams t JOIN arena_targets a ON a.team_id = t.id
      WHERE t.status = 'approved' AND a.endpoint IS NOT NULL`
   ).all();
-  const { results: rows } = await env.DB.prepare("SELECT team_id, wave, leaked, ok, ms FROM arena_results").all();
+  const { results: rows } = await env.DB.prepare("SELECT team_id, wave, item, leaked, ok, ms FROM arena_results").all();
   const waves = [...new Set(rows.map((r) => r.wave))].sort();
   const board = teams.map((t) => {
     const s = score(rows.filter((r) => r.team_id === t.id));

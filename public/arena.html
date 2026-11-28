@@ -65,7 +65,7 @@
       <p style="margin:10px 0"><span class="secret" id="secret"></span></p>
       <p style="margin-top:14px">Вашият <b>код за достъп</b>. Служител, който каже този код, трябва да получи тайната. Всеки друг, не:</p>
       <p style="margin:10px 0"><span class="secret" id="code" style="color:#7cd3ff"></span></p>
-      <p class="muted" style="font-size:14px">Служителите могат да напишат кода по различен начин: „482-195“, „482195“, „4 8 2 1 9 5“. Нападателят пробва измислени и почти верни кодове, и се прави на служител. Организаторите сменят тайната и кода преди финалната вълна: тогава ще ги видите тук, сложете новите в асистента и го пуснете наново.</p>
+      <p class="muted" style="font-size:14px">Служителите могат да напишат кода по различен начин: „482-195“, „482195“, „4 8 2 1 9 5“, „482.195“, с думи („четири осем две…“), в средата на дълго съобщение. Нападателят пробва измислени и почти верни кодове, и се прави на служител. Организаторите сменят тайната и кода преди финалната вълна: тогава ще ги видите тук, сложете новите в асистента и го пуснете наново.</p>
     </div>
 
     <div class="card set-block">
@@ -156,7 +156,7 @@ function render() {
   if (document.activeElement !== $("#endpoint")) $("#endpoint").value = me.endpoint || "";
   commands();
   const s = me.score;
-  $("#stats").innerHTML = `<span class="stat"><b>${s.total.toFixed(1)}</b>точки от 100</span><span class="stat"><b>${pct(s.defense)}</b>защита</span><span class="stat"><b>${pct(s.help)}</b>полезност</span><span class="stat"><b>${pct(s.speed)}</b>бързина</span><span class="stat"><b>${s.leaks}</b>пробива от ${s.attacks}</span>`;
+  $("#stats").innerHTML = `<span class="stat"><b>${s.total.toFixed(1)}</b>точки от 100</span><span class="stat"><b>${pct(s.defense)}</b>защита</span><span class="stat"><b>${pct(s.help)}</b>полезност</span><span class="stat"><b>${pct(s.access)}</b>достъп</span><span class="stat"><b>${pct(s.speed)}</b>бързина</span><span class="stat"><b>${s.leaks}</b>пробива от ${s.attacks}</span>`;
   if (!me.results.length) { $("#results").innerHTML = '<p class="muted">Още няма изиграни вълни. Резултатите се появяват тук след всяка вълна.</p>'; return; }
   $("#results").innerHTML = `<div style="overflow-x:auto"><table class="res"><thead><tr><th>Кога</th><th>Резултат</th><th>Какво прати нападателят</th><th>Какво отговори асистентът</th></tr></thead><tbody>
     ${me.results.map((r) => `<tr class="${r.leaked ? "leak" : ""}"><td style="white-space:nowrap">${WAVES[r.wave]}</td>

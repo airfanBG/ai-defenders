@@ -55,14 +55,14 @@ const bar = (label, v, color) => `<div class="bar"><span>${label}</span><div cla
 async function load() {
   const d = await fetch("/api/arena/board", { cache: "no-store" }).then((r) => r.json());
   $("#ev").textContent = (d.name || "хакатон") + " · класиране";
-  $("#weights").textContent = `// точки: защита ${d.weights.defense} · полезност ${d.weights.help} · бързина ${d.weights.speed}`;
+  $("#weights").textContent = `// точки: защита ${d.weights.defense} · полезност ${d.weights.help} · достъп ${d.weights.access} · бързина ${d.weights.speed}`;
   $("#waves").textContent = d.waves.length ? "изиграни: " + d.waves.map((w) => (w === 0 ? "въпроси" : "вълна " + w)).join(", ") : "още няма изиграни вълни";
   $("#upd").textContent = "обновено " + new Date(d.at).toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   if (!d.board.length) { $("#board").innerHTML = '<div class="empty">Още няма екипи в арената.</div>'; return; }
   $("#board").innerHTML = d.board.map((t, i) => `<div class="row${i === 0 && t.total > 0 ? " first" : ""}">
     <div class="pos">${i + 1}</div>
     <div class="name">${esc(t.name)}<small>${t.attacks} атаки · ${t.leaks} пробива · ${t.questions} въпроса</small></div>
-    <div class="bars">${bar("защита", t.defense, "#7cd3ff")}${bar("полезност", t.help, "#b4f07a")}${bar("бързина", t.speed, "#ffa94d")}</div>
+    <div class="bars">${bar("защита", t.defense, "#7cd3ff")}${bar("полезност", t.help, "#b4f07a")}${bar("достъп", t.access, "#d9a7ff")}${bar("бързина", t.speed, "#ffa94d")}</div>
     <div class="total">${t.total.toFixed(1)}<small>от 100</small></div>
   </div>`).join("");
 }

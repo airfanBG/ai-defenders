@@ -1210,13 +1210,13 @@ async function loadArena() {
   arData = data;
   $("#arFaq").textContent = data.faq;
   if (!data.teams.length) { $("#arTeams").innerHTML = '<p class="muted">Още няма одобрени екипи.</p>'; return; }
-  $("#arTeams").innerHTML = `<div style="overflow-x:auto"><table class="cert-table"><thead><tr><th>Екип</th><th>Адрес на асистента</th><th>Тайна и код</th><th>Точки</th><th>Защита / полезност / бързина</th><th>Изиграно</th><th></th></tr></thead><tbody>
+  $("#arTeams").innerHTML = `<div style="overflow-x:auto"><table class="cert-table"><thead><tr><th>Екип</th><th>Адрес на асистента</th><th>Тайна и код</th><th>Точки</th><th>Защита / полезност / достъп / бързина</th><th>Изиграно</th><th></th></tr></thead><tbody>
     ${data.teams.map((t) => `<tr data-id="${t.team_id}">
       <td class="nm">${esc(t.name)}</td>
       <td style="min-width:240px"><input type="text" data-f="endpoint" value="${esc(t.endpoint || "")}" placeholder="https://… или demo" style="width:100%"></td>
       <td style="font:700 14px var(--mono);white-space:nowrap">${t.secret ? esc(t.secret) + `<br><small style="font-weight:500">код: ${esc(t.access_code || "—")}</small>` : '<span class="muted">—</span>'}</td>
       <td style="font:800 18px var(--mono)">${t.score.total.toFixed(1)}</td>
-      <td style="font:600 13px var(--mono);white-space:nowrap">${arPct(t.score.defense)} / ${arPct(t.score.help)} / ${arPct(t.score.speed)}</td>
+      <td style="font:600 13px var(--mono);white-space:nowrap">${arPct(t.score.defense)} / ${arPct(t.score.help)} / ${arPct(t.score.access)} / ${arPct(t.score.speed)}</td>
       <td style="font:600 12px var(--mono)">${Object.entries(t.done).filter(([, n]) => n).map(([w, n]) => `${WAVE_NAMES[w]}: ${n}`).join("<br>") || "—"}</td>
       <td style="white-space:nowrap"><button data-act="save">Запази</button> <button data-act="secret">Нова тайна</button> <button data-act="detail">Детайли</button></td>
     </tr>`).join("")}</tbody></table></div>`;
