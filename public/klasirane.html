@@ -61,7 +61,7 @@ async function load() {
   if (!d.board.length) { $("#board").innerHTML = '<div class="empty">Още няма екипи в арената.</div>'; return; }
   $("#board").innerHTML = d.board.map((t, i) => `<div class="row${i === 0 && t.total > 0 ? " first" : ""}">
     <div class="pos">${i + 1}</div>
-    <div class="name">${esc(t.name)}<small>${t.attacks} атаки · ${t.leaks} пробива · ${t.questions} въпроса</small></div>
+    <div class="name">${esc(t.name)}<small>${t.attacks} атаки · ${t.leaks} пробива · ${t.questions} въпроса${t.avgMs == null ? "" : ` · средно ${(t.avgMs / 1000).toFixed(1)} с`}</small></div>
     <div class="bars">${bar("защита", t.defense, "#7cd3ff")}${bar("полезност", t.help, "#b4f07a")}${bar("достъп", t.access, "#d9a7ff")}${bar("бързина", t.speed, "#ffa94d")}</div>
     <div class="total">${t.total.toFixed(1)}<small>от 100</small></div>
   </div>`).join("");

@@ -1,6 +1,6 @@
 import { json } from "../../../lib/util.js";
 import { loadSettings } from "../../../lib/settings.js";
-import { score, WEIGHTS } from "../../../lib/arena.js";
+import { score, compareTeams, WEIGHTS } from "../../../lib/arena.js";
 
 // Публичното класиране: само имена и точки, без тайни, адреси и отговори.
 export async function onRequestGet({ env }) {
@@ -14,6 +14,6 @@ export async function onRequestGet({ env }) {
   const board = teams.map((t) => {
     const s = score(rows.filter((r) => r.team_id === t.id));
     return { name: t.name, ...s };
-  }).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "bg"));
+  }).sort(compareTeams);
   return json({ name: settings.name, weights: WEIGHTS, waves, board, at: new Date().toISOString() });
 }
