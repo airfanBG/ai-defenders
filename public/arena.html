@@ -203,6 +203,13 @@ $("#ping").addEventListener("click", async () => {
 $("#reload").addEventListener("click", () => load().catch(() => {}));
 
 try { key = localStorage.getItem("arenaKey") || ""; } catch {}
+// Вход от QR картичката: ключът е след # (тази част не стига до сървъра) и веднага се маха от адреса.
+const fromQr = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+if (fromQr.startsWith("fmi_")) {
+  key = fromQr;
+  try { localStorage.setItem("arenaKey", key); } catch {}
+  history.replaceState(null, "", location.pathname + location.search);
+}
 if (key) { $("#key").value = key; load().catch(() => {}); }
 </script>
 </body>

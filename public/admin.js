@@ -1164,10 +1164,55 @@ $("#llmNewKey").addEventListener("click", async () => {
   $("#llmNewOut").innerHTML = `<div class="preview-note" style="background:var(--green);color:#111;border:var(--border);padding:10px 14px;margin-bottom:12px">
     Ключ за „${esc(data.team)}“: <code style="user-select:all;font:700 15px var(--mono)">${esc(data.key)}</code>
     <button class="btn alt small" id="llmCopy" style="margin-left:8px">Копирай</button><br>
+    <button class="btn alt small" id="llmCard" style="margin-left:4px">Картичка с QR</button><br>
     <small>Запиши го сега: показва се само веднъж. Ако се загуби, изтрий го и направи нов.</small></div>`;
   $("#llmCopy").addEventListener("click", () => navigator.clipboard?.writeText(data.key));
+  $("#llmCard").addEventListener("click", () => printKeyCards([{ team: data.team, key: data.key }], window.open("", "_blank")));
   loadLlm().catch(() => {});
 });
+
+// Ключове за всички одобрени екипи без активен ключ и картички за печат с QR за вход.
+$("#llmAllKeys").addEventListener("click", async () => {
+  const withKey = new Set(llmData.keys.filter((k) => k.active).map((k) => k.team_id));
+  const free = llmData.teams.filter((t) => !withKey.has(t.id));
+  if (!free.length) return alert("Всички одобрени екипи вече имат ключ. За нова картичка изтрийте ключа на екипа и направете нов.");
+  if (!confirm(`Ще създам ключове за ${free.length} екипа: ${free.map((t) => t.name).join(", ")}.\n\nКлючовете се виждат само сега. Отпечатайте картичките или ги запазете като PDF, преди да затворите прозореца.`)) return;
+  const w = window.open("", "_blank"); // отваря се веднага, иначе браузърът го спира
+  const cards = [], errors = [];
+  for (const t of free) {
+    const res = await api("/api/admin/llm/keys", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ team_id: t.id, per_min: $("#llmPerMin").value, per_day: $("#llmPerDay").value }) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) cards.push({ team: data.team, key: data.key });
+    else errors.push(`${t.name}: ${data.error || "грешка"}`);
+  }
+  loadLlm().catch(() => {});
+  if (errors.length) alert("Не стана за: " + errors.join("; "));
+  if (cards.length) printKeyCards(cards, w);
+  else w?.close();
+});
+
+async function printKeyCards(cards, w) {
+  if (!w) return alert("Браузърът спря новия прозорец. Разреши изскачащите прозорци за този сайт и опитай пак.");
+  await loadQrLib();
+  const name = esc((await fetch("/api/settings").then((r) => r.json()).catch(() => ({}))).name || "Хакатон");
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Ключове на екипите</title>
+    <style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#111}
+    .bar{padding:10px;background:#fff3b0;border-bottom:2px solid #111;font:600 14px system-ui}.bar button{font:700 14px system-ui;padding:6px 12px;margin-right:8px;cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8mm;padding:8mm}
+    .card{border:0.8mm dashed #111;padding:6mm;break-inside:avoid;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2.5mm;height:128mm}
+    .ev{font:700 9pt monospace;text-transform:uppercase;letter-spacing:.05em}.tm{font:800 18pt/1.1 system-ui;word-break:break-word}
+    .qr svg{width:58mm;height:58mm;display:block;border:0.6mm solid #111}.how{font:600 9.5pt/1.35 system-ui}
+    .key{font:700 8.6pt monospace;word-break:break-all;background:#f2f2f2;padding:1.5mm 2mm;border:0.3mm solid #111}
+    .warn{font:600 8pt/1.3 system-ui;color:#444}@media print{.bar{display:none}.grid{padding:0}}</style>
+    <div class="bar"><button onclick="print()">🖨 Печат / PDF</button>Режете по пунктира. Ключовете не се пазят никъде другаде: отпечатайте ги сега.</div>
+    <div class="grid">${cards.map((c) => `<div class="card"><div class="ev">${name}</div><div class="tm">${esc(c.team)}</div>
+      <div class="qr">${qrSvg(location.origin + "/arena.html#k=" + c.key)}</div>
+      <div class="how">Сканирайте с телефона или лаптопа: влизате направо в страницата на екипа<br>(тайна, код за достъп, шаблон, резултати).</div>
+      <div>Ключ за модела и за ${esc(location.host)}/arena.html:<div class="key">${esc(c.key)}</div></div>
+      <div class="warn">Пазете картичката. С нея всеки влиза като вашия екип и харчи вашите заявки. Ако се загуби, кажете на организаторите.</div></div>`).join("")}</div>`);
+  w.document.close();
+}
 
 $("#llmSave").addEventListener("click", async () => {
   const msg = $("#llmMsg");
